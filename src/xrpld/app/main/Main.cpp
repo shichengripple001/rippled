@@ -377,7 +377,7 @@ run(int argc, char** argv)
         "newnodeid", "Generate a new node identity for this server.")(
         "nodeid", po::value<std::string>(), "Specify the node identity for this server.")(
         "quorum", po::value<std::size_t>(), "Override the minimum validation quorum.")(
-        "silent", "No output to the console after startup.")("standalone,a", "Run with no peers.")(
+        "silent", "No output to the console after startup.")("standalone,a", "Run with no peers.")("archive", "Serve ledgers already in the local database: no peers, multi-threaded RPC.")(
         "verbose,v", "Verbose logging.")(
         "definitions", "Output server definitions as JSON and exit.")(
         "force_ledger_present_range",
@@ -576,7 +576,12 @@ run(int argc, char** argv)
 
     // config file, quiet flag.
     config->setup(
-        configFile, vm.contains("quiet"), vm.contains("silent"), vm.contains("standalone"));
+        configFile,
+        vm.contains("quiet"),
+        vm.contains("silent"),
+        vm.contains("standalone") || vm.contains("archive"));
+    if (vm.contains("archive"))
+        config->forceMultiThread = true;
 
     if (vm.contains("vacuum"))
     {
